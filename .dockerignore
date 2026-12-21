@@ -1,0 +1,8 @@
+.git
+.gitignore
+.env
+build/
+*.o
+server
+compose*.yaml
+README.md
