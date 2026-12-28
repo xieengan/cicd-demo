@@ -16,6 +16,6 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
       - name: Build image
-        run: docker build -t cicd-demo .
+        run: docker build -t cicd-demo:ci .
       - name: Smoke test
         run: bash scripts/smoke-test.sh cicd-demo:ci
