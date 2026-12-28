@@ -85,7 +85,7 @@ int main() {
         const ssize_t received = ::recv(client_fd, buffer, sizeof(buffer), 0);
         if (received > 0) {
             // 这里只处理最简单的 HTTP 请求，足以验证容器运行和端口映射
-            const std::string body = "<h1>Broken</h1>\n";
+            const std::string body = "<h1>Hello Docker from C++!</h1>\n";
             const std::string response =
                 "HTTP/1.1 200 OK\r\n"
                 "Content-Type: text/html; charset=utf-8\r\n"
