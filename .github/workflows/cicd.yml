@@ -1,21 +1,37 @@
-name: Docker CI
+name: Docker CI/CD
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 permissions:
   contents: read
 jobs:
-  build-test:
+  build-test-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/cicd-demo
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
     steps:
-      - name: Check out code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
       - name: Build image
         run: docker build -t cicd-demo:ci .
       - name: Smoke test
         run: bash scripts/smoke-test.sh cicd-demo:ci
+      - name: Publish verified image
+        id: publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+          tag="$IMAGE:sha-$GITHUB_SHA"
+          docker tag cicd-demo:ci "$tag"
+          docker push "$tag"
+          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$tag")
+          [[ "$reference" == *@sha256:* ]]
+          echo "image=$reference" >> "$GITHUB_OUTPUT"
